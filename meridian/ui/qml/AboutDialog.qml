@@ -174,7 +174,7 @@ Dialog {
                 Label { text: "PSFLv2"; color: theme.subtext; font.pixelSize: 11 }
 
                 Label { text: "python-dateutil"; color: theme.subtext; font.pixelSize: 12 }
-                Label { text: "Apache 2.0"; color: theme.subtext; font.pixelSize: 11 }
+                Label { text: "Apache 2.0 and BSD 3-Clause"; color: theme.subtext; font.pixelSize: 11 }
 
                 Label { text: "Catppuccin"; color: theme.subtext; font.pixelSize: 12 }
                 Label { text: "MIT (colour palette)"; color: theme.subtext; font.pixelSize: 11 }
