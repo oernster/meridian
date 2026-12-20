@@ -54,12 +54,22 @@
 <section class="section" id="whats-new">
   <div class="section-label">Changelog</div>
   <h2 class="section-title">What's new</h2>
-  <p class="section-sub">Recent releases have focused on holding the application in place: a front end split into components, keyboard rings proven by real key presses, the installer under the same coverage requirement as the application and one source of truth for the version. An earlier feature release turned the window itself into pictures; the next added a Guide that names every one of them, reached from a Help menu on the header, which a later one made the home of Check for Updates. The newest releases close gaps between what Meridian said and what it did: redirects to plain HTTP are refused before they are made, uninstalling removes the database it said it would, an import reports every feed it could not add, no picture or media file is fetched over plain HTTP, export keeps your filters and one bad MFEED item no longer silences its feed. The latest leaves out of every download the parts of Qt that Meridian never loads.</p>
+  <p class="section-sub">Recent releases have focused on holding the application in place: a front end split into components, keyboard rings proven by real key presses, the installer under the same coverage requirement as the application and one source of truth for the version. An earlier feature release turned the window itself into pictures; the next added a Guide that names every one of them, reached from a Help menu on the header, which a later one made the home of Check for Updates. The newest releases close gaps between what Meridian said and what it did: redirects to plain HTTP are refused before they are made, uninstalling removes the database it said it would, an import reports every feed it could not add, no picture or media file is fetched over plain HTTP, export keeps your filters and one bad MFEED item no longer silences its feed. The one before the latest leaves out of every download the parts of Qt that Meridian never loads; the latest corrects a credit in About and tidies this site.</p>
 
   <div class="changelog-grid">
 
     <div class="cl-entry">
-      <div class="ver-tag">v<!--VERSION-->2.13.0<!--/VERSION--></div>
+      <div class="ver-tag">v<!--VERSION-->2.13.1<!--/VERSION--></div>
+      <h3>A corrected credit and a tidier site</h3>
+      <ul>
+        <li>About Meridian credited python-dateutil, which reads the dates in RSS and Atom feeds, under Apache 2.0 alone. It is offered under both Apache 2.0 and BSD 3-Clause; About now says so</li>
+        <li>This page now matches the releases that were actually published: 2.7.1 was never released, so its tooltip fix and the commercial licence are listed under 2.8.0</li>
+        <li>Every GitHub link carries the GitHub mark and the word GitHub, the footer links both licence texts and the header and footer stay whole at every width</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v2.13.0</div>
       <h3>Smaller downloads on every platform</h3>
       <ul>
         <li>Every build carried the whole of Qt, most of which Meridian never loads. Each one now leaves out the 3D, chart, map and PDF modules, the on-screen keyboard, the three interface styles Meridian does not use, the QML debugger, the embedded browser's developer tools and debug data, Qt's own translation catalogues and the Python packages only a command-line tool needed</li>
