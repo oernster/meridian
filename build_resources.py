@@ -199,6 +199,7 @@ DROPPED_QML_MODULES: tuple[str, ...] = (
     "QtCore",
     "QtDataVisualization",
     "QtGraphs",
+    "QtGraphs2D",
     "QtLocation",
     "QtNetwork",
     "QtPositioning",
