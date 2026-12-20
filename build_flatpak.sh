@@ -19,6 +19,17 @@ RUNTIME="org.kde.Platform"
 SDK="org.kde.Sdk"
 RUNTIME_VERSION="6.8"
 
+# PySide6 is pinned in requirements.txt, never here: a new wheel can add Qt files
+# the prune rules in build_resources.py have never seen, which fails the link
+# audit mid-build. The Flatpak installs exactly the line that file pins.
+PYSIDE6_REQUIREMENT=$(grep -E '^PySide6==' requirements.txt || true)
+if [[ -z "${PYSIDE6_REQUIREMENT}" ]]; then
+    echo "ERROR: requirements.txt has no PySide6== pin." >&2
+    exit 1
+fi
+# Every other runtime requirement, each quoted for the pip line below.
+PYTHON_DEPS=$(grep -v -E '^(PySide6|#|-|[[:space:]]*$)' requirements.txt | sed 's/.*/"&"/' | tr '\n' ' ')
+
 # ── Colour helpers ────────────────────────────────────────────────────────────
 bold=$(tput bold 2>/dev/null || true)
 reset=$(tput sgr0 2>/dev/null || true)
@@ -180,13 +191,13 @@ modules:
   - name: python-deps
     buildsystem: simple
     build-commands:
-      - pip3 install --no-cache-dir --prefix=/app "SQLAlchemy>=2.0" "httpx>=0.27" "defusedxml>=0.7" "python-dateutil>=2.9"
+      - pip3 install --no-cache-dir --prefix=/app ${PYTHON_DEPS}
 
   # ── PySide6 (Qt for Python) ────────────────────────────────────────────────
   - name: pyside6
     buildsystem: simple
     build-commands:
-      - pip3 install --no-cache-dir --prefix=/app "PySide6>=6.7"
+      - pip3 install --no-cache-dir --prefix=/app "${PYSIDE6_REQUIREMENT}"
 
   # ── Meridian application ───────────────────────────────────────────────────
   - name: meridian

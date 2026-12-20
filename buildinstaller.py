@@ -15,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+from build_requirements import check_requirements
 from build_resources import (
     INSTALLER_DROPPED_QT_MODULE_PREFIXES,
     INSTALLER_EXCLUDED_MODULES,
@@ -59,6 +60,7 @@ def _replace_file(src: Path, dst: Path) -> None:
 
 def main() -> int:
     _require_windows()
+    check_requirements(PROJECT_ROOT)
 
     _run([sys.executable, "-m", "installer.build_payload"])
 

@@ -4,23 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meridian"
-dynamic = ["version"]
+dynamic = ["version", "dependencies"]
 description = "MMSP feed reader and subscription manager"
 license = { text = "Apache-2.0 AND LGPL-3.0-or-later" }
 requires-python = ">=3.11"
-dependencies = [
-    "PySide6>=6.7",
-    "sqlalchemy>=2.0",
-    "httpx>=0.27",
-    "defusedxml>=0.7",
-    "python-dateutil>=2.9",
-]
 
 [project.scripts]
 meridian = "meridian.main:main"
 
 [tool.setuptools.dynamic]
 version = {file = "VERSION"}
+# requirements.txt is the one statement of what Meridian needs and at which
+# versions; PySide6 is pinned there because the bundle prune rules are measured
+# against one wheel. The wheel, the build checks and the Flatpak all read it.
+dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.packages.find]
 where = ["."]

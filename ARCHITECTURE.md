@@ -206,6 +206,7 @@ examples/
 Root delivery scripts (exempt from the size cap, never from the formatters):
   buildexe.py, buildinstaller.py, builddmg.py, build_flatpak.sh, cleanup_flatpak.sh
   build_resources.py        The single list of what every delivery script bundles, so a missing licence text cannot reach a build, plus the one list of tray-mark names and the two heights they are drawn at, plus the rules for what every bundle leaves out (unused Qt modules, QML modules, plugins, WebEngine packs and locales, translations, the wheel's developer tools)
+  build_requirements.py     Stops the three PyInstaller scripts unless the interpreter running them satisfies requirements.txt, the PySide6 pin included
   bundle_prune.py           Applies those rules: the three PyInstaller scripts write their spec through it so dropped files are never packed, the Flatpak runs it over its installed site-packages; either way a kept binary linking a dropped one stops the build
   create_icons.py, create_splash.py, stamp_version.py
 

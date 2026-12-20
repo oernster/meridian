@@ -6,7 +6,7 @@
 |-------------|---------|-------|
 | Python | 3.11 | `match` statements, `tomllib`, `slots=True` on dataclasses |
 | pip | 23+ | |
-| Qt | 6.7 (via PySide6) | installed automatically by pip |
+| Qt | 6.12.1 (via the pinned PySide6) | installed automatically by pip |
 
 Python 3.12+ is recommended. Python 3.10 and below are not supported.
 
@@ -26,11 +26,13 @@ pip install -r requirements-dev.txt
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| PySide6 | >=6.7 | Qt Quick UI, QML engine, media playback |
+| PySide6 | ==6.12.1 (pinned; see below) | Qt Quick UI, QML engine, media playback |
 | sqlalchemy | >=2.0 | ORM and SQLite persistence |
 | httpx | >=0.27 | HTTP client: async for feed polling and discovery, sync for the update check |
 | defusedxml | >=0.7 | Safe XML parsing (feed content) |
 | python-dateutil | >=2.9 | RSS / Atom date parsing |
+
+`requirements.txt` is the only place these are stated: `pyproject.toml` reads its dependencies from it and `build_flatpak.sh` installs from it. PySide6 is pinned to one release rather than floored because the bundle prune rules in `build_resources.py` are measured against one wheel; a new wheel can add Qt files they have never seen. To move to a newer PySide6, change the pin, run `pip install -r requirements-dev.txt` then build; if the link audit stops the build, narrow the rule it names.
 
 QtWebEngine is not a separate line here because it ships inside the PySide6 wheel. It is still a real part of what the application loads: `MediaPlayerPanel.qml` uses a `WebEngineView` for the YouTube embed and nothing else. It is by far the heaviest component in the tree and it is why `build_flatpak.sh` sets `QTWEBENGINE_DISABLE_SANDBOX=1` and grants `--share=network`. A test run starting a `WebEngineView` prints Chromium GPU warnings on the offscreen platform; those are noise, not failures.
 
@@ -62,7 +64,7 @@ The in-suite assertions hold `meridian/`, `installer/`, `tests/` and every `*.py
 
 ```bash
 black meridian installer tests
-black build_resources.py builddmg.py buildexe.py buildinstaller.py bundle_prune.py create_icons.py create_splash.py stamp_version.py
+black build_requirements.py build_resources.py builddmg.py buildexe.py buildinstaller.py bundle_prune.py create_icons.py create_splash.py stamp_version.py
 flake8 meridian installer tests
 ```
 
@@ -110,6 +112,6 @@ python builddmg.py           # macOS: signed .app and DMG (needs Xcode command-l
 
 `create_icons.py` regenerates two sets: the application icons from `meridian.png`, plus every tray mark into `meridian/ui/qml/art/` (the header's from the masters in `assets/`, the foot's licence marks from the same place and its donate mark from `donate.png` at the repository root). The marks are cropped to their artwork and scaled by height, never squared, because they are pictures drawn at a button's height rather than icons. `create_splash.py` regenerates the splash screen; `buildexe.py` calls the latter for you.
 
-None of the four builds ships PySide6 whole. `build_resources.py` names what Meridian never loads (unused Qt modules, QML modules and plugins, WebEngine's debug and devtools packs, Qt's translation catalogues, every WebEngine locale but en-US, the wheel's developer tools) and `bundle_prune.py` leaves it out: the three Python scripts generate their PyInstaller spec through it so the files are never packed; `build_flatpak.sh` runs it over the installed site-packages. Each build prints how much it left out and stops if a binary that stays links one that was dropped. Adding a QML import or a Qt module the rules drop fails `tests/structural/test_bundle_prune.py` until the rule is narrowed.
+None of the four builds ships PySide6 whole. `build_resources.py` names what Meridian never loads (unused Qt modules, QML modules and plugins, WebEngine's debug and devtools packs, Qt's translation catalogues, every WebEngine locale but en-US, the wheel's developer tools) and `bundle_prune.py` leaves it out: the three Python scripts generate their PyInstaller spec through it so the files are never packed; `build_flatpak.sh` runs it over the installed site-packages. Each build prints how much it left out and stops if a binary that stays links one that was dropped. Before any of that, the three Python scripts stop unless the interpreter running them satisfies `requirements.txt`, the PySide6 pin included (`build_requirements.py`). Adding a QML import or a Qt module the rules drop fails `tests/structural/test_bundle_prune.py` until the rule is narrowed.
 
 See also [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).

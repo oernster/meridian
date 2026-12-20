@@ -31,11 +31,9 @@ import subprocess
 import sys
 import tempfile
 import zlib
-from importlib import metadata
 from pathlib import Path
 
-from packaging.requirements import InvalidRequirement, Requirement
-
+from build_requirements import check_requirements
 from build_resources import LICENCE_FILES
 from bundle_prune import run_pyinstaller
 
@@ -195,54 +193,15 @@ def check_notarization_credentials() -> None:
 
 
 def check_runtime_dependencies() -> None:
-    """Fail if anything in requirements.txt is absent from the build interpreter.
+    """Fail unless the build interpreter satisfies requirements.txt.
 
     PyInstaller only warns when --collect-submodules names a package it cannot
     find, so a stale venv yields a bundle that builds, signs and notarizes
-    cleanly and then dies at launch with ModuleNotFoundError. Checking the
-    interpreter that is about to be frozen turns a silent runtime failure into a
-    build failure.
+    cleanly and then dies at launch. Checking the interpreter that is about to
+    be frozen turns that into a build failure.
     """
     section("Runtime dependencies")
-    requirements = Path(__file__).parent / "requirements.txt"
-    if not requirements.exists():
-        sys.exit(f"ERROR: {requirements.name} not found beside builddmg.py.")
-
-    missing: list[str] = []
-    checked = 0
-    for raw in requirements.read_text(encoding="utf-8").splitlines():
-        line = raw.split("#")[0].strip()
-        # Skip blanks and pip options such as -r or --index-url. Distribution
-        # names are what requirements.txt lists, so no import-name mapping is
-        # needed: PySide6 and pyobjc-framework-Cocoa both resolve here.
-        if not line or line.startswith("-"):
-            continue
-        try:
-            requirement = Requirement(line)
-        except InvalidRequirement as error:
-            sys.exit(f"ERROR: cannot parse '{line}' in {requirements.name}: {error}")
-        # An environment marker such as sys_platform == "win32" means the package
-        # is not wanted on this platform, so its absence is correct rather than a
-        # fault. Evaluating the marker beats naming Windows packages here, which
-        # would go stale the moment the requirements change.
-        if requirement.marker is not None and not requirement.marker.evaluate():
-            continue
-        checked += 1
-        try:
-            metadata.version(requirement.name)
-        except metadata.PackageNotFoundError:
-            missing.append(requirement.name)
-
-    if missing:
-        sys.exit(
-            "ERROR: the build interpreter is missing "
-            f"{len(missing)} of {checked} requirements:\n"
-            + "".join(f"    {name}\n" for name in missing)
-            + "  PyInstaller would omit them and the app would crash at launch\n"
-            "  with ModuleNotFoundError. Install them first:\n"
-            f"    pip install -r {requirements.name}"
-        )
-    print(f"  All {checked} requirements present.")
+    check_requirements(Path(__file__).parent)
 
 
 def notarytool_credentials() -> list[str]:

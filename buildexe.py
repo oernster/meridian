@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from build_requirements import check_requirements
 from build_resources import LICENCE_FILES
 from bundle_prune import run_pyinstaller
 
@@ -24,6 +25,7 @@ def build_exe() -> int:
     print("Building Meridian EXE...")
 
     root = Path(__file__).parent
+    check_requirements(root)
 
     if _regen_splash(root) != 0:
         return 1
