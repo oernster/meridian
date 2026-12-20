@@ -22,7 +22,7 @@ $LASTEXITCODE
 
 That one command is the whole gate. `pyproject.toml` adds the coverage measurement and its floor to every run; `black` and `flake8` run inside the suite as assertions (`tests/structural/test_boundaries.py`), so a formatting or lint failure is a test failure. There is no separate gate script.
 
-**A full run takes about half a minute.** 1084 tests are collected: 317 interface, 292 infrastructure, 163 application, 127 installer and version at the top of `tests/`, 108 domain and 77 structural. A `WebEngineView` coming up on the offscreen platform prints Chromium GPU errors to the console; they are noise, not failures.
+**A full run takes about half a minute.** 1103 tests are collected: 317 interface, 292 infrastructure, 163 application, 127 installer and version at the top of `tests/`, 108 domain and 96 structural. A `WebEngineView` coming up on the offscreen platform prints Chromium GPU errors to the console; they are noise, not failures.
 
 **Read the exit code, never the last line.** A run ends with the coverage table, the gate's verdict and a passed count. A passing count does not mean the coverage floor was met; a coverage row such as `errors.py` also reads like a result to anybody searching the text. `0` means every test passed and the floor was met. Anything else means read the failures above the table. For a count without running anything, `python -m pytest --co -q --no-cov` ends with one.
 
@@ -84,6 +84,8 @@ A structural test checks the source tree rather than behaviour, so a rule holds 
 | `test_delivery_resources.py` | every delivery script bundles the same licence texts |
 | `test_bundle_prune.py` | the rules for what a bundle leaves out never catch a QML module the application imports, a PySide6 module its code imports or a Qt library a running build was measured loading; every delivery script goes through them |
 | `test_dependency_pins.py` | `requirements.txt` is the one statement of the dependencies and pins PySide6 to a single release; `pyproject.toml` reads it, no build script states a PySide6 version of its own, the Flatpak installs from it and every PyInstaller route refuses an interpreter that does not satisfy it |
+| `test_install_integrity.py` | The interpreter running the suite has every file its packages recorded at install still in place, so a PySide6 upgraded in place over a release that moved files between its wheels fails here rather than in a frozen build; `build_requirements.py` names the files lost and the whole package family to remove before reinstalling |
+| `test_declared_imports.py` | Every third-party module imported anywhere in the tracked Python comes from a package that `requirements-dev.txt`, `requirements.txt` or a dependency of theirs installs, so a tool installed by hand in one venv cannot hide a missing declaration until a fresh venv stops the build |
 | `test_guide_marks.py` | every button on either band has a line in the Guide and every mark the Guide names exists |
 | `test_tray_art.py` | the marks, their generator and the package data name the same files; the site's donate mark is the one every project site shares, checked by its hash; the generator never writes it |
 | `test_donation_address.py` | the payment address is Meridian's own, is `https://`, appears once in the package and nowhere in the QML |

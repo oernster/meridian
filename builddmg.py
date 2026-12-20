@@ -136,7 +136,7 @@ def require_importable(module: str) -> None:
     sys.exit(
         f"ERROR: '{module}' is not importable in {sys.executable}.\n"
         f"       Install the build dependencies into this interpreter, e.g.:\n"
-        f"         {sys.executable} -m pip install -r requirements.txt pyinstaller\n"
+        f"         {sys.executable} -m pip install -r requirements-dev.txt\n"
         f"       then re-run:  {sys.executable} {Path(__file__).name}"
     )
 
@@ -193,7 +193,7 @@ def check_notarization_credentials() -> None:
 
 
 def check_runtime_dependencies() -> None:
-    """Fail unless the build interpreter satisfies requirements.txt.
+    """Fail unless the build interpreter satisfies requirements-dev.txt.
 
     PyInstaller only warns when --collect-submodules names a package it cannot
     find, so a stale venv yields a bundle that builds, signs and notarizes

@@ -114,7 +114,7 @@ def test_a_missing_package_is_named() -> None:
 
 
 def test_check_requirements_stops_an_unsatisfied_build(tmp_path: Path) -> None:
-    (tmp_path / _BUILD_REQUIREMENTS.REQUIREMENTS_FILE).write_text(
+    (tmp_path / _BUILD_REQUIREMENTS.BUILD_REQUIREMENTS_FILE).write_text(
         f"{_INSTALLED_PACKAGE}==0.0.0\n", encoding="utf-8"
     )
     with pytest.raises(SystemExit) as stopped:

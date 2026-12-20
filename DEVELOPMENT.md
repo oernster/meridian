@@ -32,9 +32,22 @@ pip install -r requirements-dev.txt
 | defusedxml | >=0.7 | Safe XML parsing (feed content) |
 | python-dateutil | >=2.9 | RSS / Atom date parsing |
 
-`requirements.txt` is the only place these are stated: `pyproject.toml` reads its dependencies from it and `build_flatpak.sh` installs from it. PySide6 is pinned to one release rather than floored because the bundle prune rules in `build_resources.py` are measured against one wheel; a new wheel can add Qt files they have never seen. To move to a newer PySide6, change the pin, run `pip install -r requirements-dev.txt` then build; if the link audit stops the build, narrow the rule it names.
+`requirements.txt` is the only place these are stated: `pyproject.toml` reads its dependencies from it and `build_flatpak.sh` installs from it. PySide6 is pinned to one release rather than floored because the bundle prune rules in `build_resources.py` are measured against one wheel; a new wheel can add Qt files they have never seen. To move to a newer PySide6, follow Upgrading PySide6 below.
 
-QtWebEngine is not a separate line here because it ships inside the PySide6 wheel. It is still a real part of what the application loads: `MediaPlayerPanel.qml` uses a `WebEngineView` for the YouTube embed and nothing else. It is by far the heaviest component in the tree and it is why `build_flatpak.sh` sets `QTWEBENGINE_DISABLE_SANDBOX=1` and grants `--share=network`. A test run starting a `WebEngineView` prints Chromium GPU warnings on the offscreen platform; those are noise, not failures.
+### Upgrading PySide6
+
+PySide6 is one requirement installed as six packages: `PySide6`, `PySide6_Essentials`, `PySide6_Addons`, `PySide6_Pdf`, `PySide6_WebEngine` and `shiboken6`, all writing into one `PySide6` directory. Never upgrade them in place. pip removes each old package just before installing its replacement; when a release moves files between packages (6.12 moved the PDF and WebEngine modules out of Addons into wheels of their own), removing the old package deletes files a new one has just written. Every version then reads as correct while `PySide6/__init__.py` is gone, so `import PySide6.QtWidgets` fails to load its libraries and a build freezes a program that dies at launch. Upgrading 6.11.3 to 6.12.1 in place did exactly this on Windows; it is pip's behaviour, not the platform's, so treat macOS and Linux the same way.
+
+Remove all six, then install from the new pin. From the repository root, with the venv active, on every platform:
+
+```powershell
+python -m pip uninstall -y PySide6 PySide6_Essentials PySide6_Addons PySide6_Pdf PySide6_WebEngine shiboken6
+python -m pip install -r requirements-dev.txt
+```
+
+Then build; if the link audit stops the build, narrow the rule it names. A venv that was upgraded in place is caught twice: `tests/structural/test_install_integrity.py` fails the suite and `build_requirements.py` refuses to build, each naming the files lost and printing these two commands with the packages to remove.
+
+QtWebEngine is not a separate line in `requirements.txt` because the PySide6 package brings it in as `PySide6_WebEngine`. It is still a real part of what the application loads: `MediaPlayerPanel.qml` uses a `WebEngineView` for the YouTube embed and nothing else. It is by far the heaviest component in the tree and it is why `build_flatpak.sh` sets `QTWEBENGINE_DISABLE_SANDBOX=1` and grants `--share=network`. A test run starting a `WebEngineView` prints Chromium GPU warnings on the offscreen platform; those are noise, not failures.
 
 ## Dev Dependencies (additional in `requirements-dev.txt`)
 
@@ -49,6 +62,7 @@ QtWebEngine is not a separate line here because it ships inside the PySide6 whee
 | flake8 >=7.0 | Linter |
 | pyinstaller >=6.10 | Frozen application builds |
 | pyinstaller-hooks-contrib >=2024.0 | Third-party PyInstaller hooks |
+| Pillow >=10.0 | Drawing the splash screen and the icon set (`create_splash.py`, `create_icons.py`) |
 | psutil >=5.9 | Running-app detection in the installer |
 | platformdirs >=4.0 | Per-user install and data paths |
 | packaging >=24.0 | Version comparison for installer upgrade and repair |
@@ -112,6 +126,6 @@ python builddmg.py           # macOS: signed .app and DMG (needs Xcode command-l
 
 `create_icons.py` regenerates two sets: the application icons from `meridian.png`, plus every tray mark into `meridian/ui/qml/art/` (the header's from the masters in `assets/`, the foot's licence marks from the same place and its donate mark from `donate.png` at the repository root). The marks are cropped to their artwork and scaled by height, never squared, because they are pictures drawn at a button's height rather than icons. `create_splash.py` regenerates the splash screen; `buildexe.py` calls the latter for you.
 
-None of the four builds ships PySide6 whole. `build_resources.py` names what Meridian never loads (unused Qt modules, QML modules and plugins, WebEngine's debug and devtools packs, Qt's translation catalogues, every WebEngine locale but en-US, the wheel's developer tools) and `bundle_prune.py` leaves it out: the three Python scripts generate their PyInstaller spec through it so the files are never packed; `build_flatpak.sh` runs it over the installed site-packages. Each build prints how much it left out and stops if a binary that stays links one that was dropped. Before any of that, the three Python scripts stop unless the interpreter running them satisfies `requirements.txt`, the PySide6 pin included (`build_requirements.py`). Adding a QML import or a Qt module the rules drop fails `tests/structural/test_bundle_prune.py` until the rule is narrowed.
+None of the four builds ships PySide6 whole. `build_resources.py` names what Meridian never loads (unused Qt modules, QML modules and plugins, WebEngine's debug and devtools packs, Qt's translation catalogues, every WebEngine locale but en-US, the wheel's developer tools) and `bundle_prune.py` leaves it out: the three Python scripts generate their PyInstaller spec through it so the files are never packed; `build_flatpak.sh` runs it over the installed site-packages. Each build prints how much it left out and stops if a binary that stays links one that was dropped. Before any of that, the three Python scripts stop unless the interpreter running them satisfies `requirements-dev.txt` and through it `requirements.txt`, the PySide6 pin included, with every file those packages installed still in place (`build_requirements.py`). Adding a QML import or a Qt module the rules drop fails `tests/structural/test_bundle_prune.py` until the rule is narrowed.
 
 See also [ARCHITECTURE.md](ARCHITECTURE.md) and [TESTING.md](TESTING.md).
