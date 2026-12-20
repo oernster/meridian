@@ -125,6 +125,11 @@ EXCLUDED_MODULES: tuple[str, ...] = (
 # OpenGL and SerialPort are absent on purpose: something kept links them.
 # Lottie, as the Linux 6.12 wheel ships it, links QuickVectorImage and
 # QuickTimeline, both dropped here; nothing in the application uses it.
+# QuickControls2MacOS is absent on purpose: on macOS the kept Controls/Native
+# QML plugin links QtQuickControls2Native, which links QtQuickControls2Macos,
+# which links QtQuickControls2MacOSStyleImpl. Qt spells those two with
+# different case, so a prefix catches one and not the other. Only the macOS
+# wheel ships them, so keeping them changes nothing on Windows or Linux.
 DROPPED_QT_MODULE_PREFIXES: tuple[str, ...] = (
     "3D",
     "Bluetooth",
@@ -156,7 +161,6 @@ DROPPED_QT_MODULE_PREFIXES: tuple[str, ...] = (
     "QuickControls2FluentWinUI3",
     "QuickControls2IOS",
     "QuickControls2Imagine",
-    "QuickControls2MacOS",
     "QuickControls2Material",
     "QuickControls2Universal",
     "QuickControls2Windows",
